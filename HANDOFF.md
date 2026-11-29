@@ -16,7 +16,11 @@ Changed:
 Checked locally on Windows: `packages/core` config normalization and permission tests (190 passed), the new regression
 test failing without the fix, and `packages/core` type check.
 
-Not run: the full unit suite, the browser suites and the lint.
+`bun run check` (lint and all type checks) passed. On Windows without symlink support,
+`packages/app/src/custom-elements.d.ts` checks out as plain text, so the target file stood in for it during that run.
+`script/check-greys.ts` now normalizes Windows paths so its exceptions apply.
+
+Not run: the full unit suite and the browser suites.
 
 Open: see `ROADMAP.md`. `check.yml` and `material.yml` were passing and are unchanged. Some notes under
 `.opencode/skills` still describe the removed test jobs.
