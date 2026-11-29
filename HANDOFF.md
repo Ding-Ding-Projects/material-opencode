@@ -1,5 +1,27 @@
 # Handoff
 
+## 2026-11-29: browser test failures
+
+Fixed in `packages/ui/src/styles/material.css`, where the redesign overrode component styles:
+
+- Buttons and menu rows keep their compact sizes again (headers, settings rows and the file viewer toolbar had grown).
+- Only the dialog surface is rounded, not the full-window layer that catches clicks.
+- Pending prompts keep their grey bubble.
+- Press feedback uses `scale`, so it no longer animates a button's own transforms.
+- Hovering an icon button adds a tint over its own colour, and hovering its label no longer highlights it.
+- Fields keep their surface variants and hover feedback.
+- The Home projects card lines up with the Settings columns.
+
+Test updates: assertions that described the old look now expect the Material colors, font and Configuration tab. The
+session header collapse widths changed (550 to 540, 490 to 400) because Roboto Flex is narrower. The extension row
+test waits for the list entrance animation before measuring.
+
+Checked on Windows: 412 app component, 244 session UI component, 834 app browser and 2916 app unit tests passed, and
+`bun run check` passed. After a final Home card padding change, 247 Home, Settings, tabs, command palette and new
+session browser tests passed. Screenshots: `design/material-redesign/evidence`.
+
+Not checked: Linux, the ripgrep dependent core tests, and the other packages' unit suites.
+
 ## 2026-11-28: red `dev` build
 
 Cause: `check-test` failed on `dev` in unit tests (no ripgrep on the GitHub-hosted runners, plus the config bug below)

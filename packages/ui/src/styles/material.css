@@ -29,36 +29,31 @@
   /* A tonal tint of the theme's accent, used for selected and hovered surfaces. */
   --md-tint: color-mix(in oklab, var(--v2-background-bg-accent, #6750a4) 12%, transparent);
   --md-tint-strong: color-mix(in oklab, var(--v2-background-bg-accent, #6750a4) 22%, transparent);
+  --md-user-bubble: color-mix(in oklab, var(--v2-background-bg-accent, #6750a4) 16%, var(--v2-background-bg-base));
 }
 
+/* Press feedback uses `scale`, so a component's own transforms are neither replaced nor animated. */
 :root[data-design="material"] [data-component="button-v2"] {
   border-radius: var(--md-shape-full);
   transition:
     background-color var(--md-duration-short) var(--md-ease-emphasized),
     box-shadow var(--md-duration-short) var(--md-ease-emphasized),
-    transform var(--md-duration-short) var(--md-ease-spatial);
+    scale var(--md-duration-short) var(--md-ease-spatial);
 }
 
 :root[data-design="material"] [data-component="button-v2"]:active:not([data-disabled], :disabled) {
-  transform: scale(0.97);
+  scale: 0.97;
 }
 
 :root[data-design="material"] [data-component="icon-button-v2"] {
   border-radius: var(--md-shape-full);
   transition:
     background-color var(--md-duration-short) var(--md-ease-emphasized),
-    transform var(--md-duration-short) var(--md-ease-spatial);
+    scale var(--md-duration-short) var(--md-ease-spatial);
 }
 
 :root[data-design="material"] [data-component="icon-button-v2"]:active:not([data-disabled], :disabled) {
-  transform: scale(0.92);
-}
-
-:root[data-design="material"] :is([data-component="text-input-v2"], [data-component="select-v2"], [data-component="textarea-v2"]) {
-  border-radius: var(--md-shape-medium);
-  transition:
-    box-shadow var(--md-duration-short) var(--md-ease-emphasized),
-    background-color var(--md-duration-short) var(--md-ease-emphasized);
+  scale: 0.92;
 }
 
 :root[data-design="material"] :is([data-component="menu-v2-content"], [data-component="tooltip-v2"]) {
@@ -69,7 +64,8 @@
   border-radius: var(--md-shape-small);
 }
 
-:root[data-design="material"] [data-component="dialog-v2"] {
+/* The dialog-v2 element is the full-window layer, so only its surface is rounded. */
+:root[data-design="material"] [data-component="dialog-v2"] [data-slot="dialog-container"] {
   border-radius: var(--md-shape-extra-large);
 }
 
@@ -103,19 +99,8 @@
  * the Material switch (52x32 track, growing thumb), filled text fields with an active indicator, outlined segmented
  * buttons with a tonal selection, rounded checkboxes and an inverse-surface tooltip.
  */
-:root[data-design="material"] [data-component="button-v2"] {
-  min-height: 36px;
-  padding-inline: 18px;
-  font-weight: var(--font-weight-medium);
-  letter-spacing: 0.1px;
-}
-
-:root[data-design="material"] [data-component="button-v2"][data-size="small"] {
-  min-height: 32px;
-  padding-inline: 14px;
-}
-
-:root[data-design="material"] :is([data-component="button-v2"][data-variant="submit"], [data-component="icon-button-v2"][data-variant="submit"]) {
+:root[data-design="material"]
+  :is([data-component="button-v2"][data-variant="submit"], [data-component="icon-button-v2"][data-variant="submit"]) {
   background: var(--v2-background-bg-accent);
   background-image: none;
   color: #fff;
@@ -124,7 +109,9 @@
 }
 
 :root[data-design="material"] [data-component="button-v2"][data-variant="submit"]:hover:not(:disabled) {
-  box-shadow: 0 1px 3px rgb(0 0 0 / 0.18), 0 4px 8px rgb(0 0 0 / 0.1);
+  box-shadow:
+    0 1px 3px rgb(0 0 0 / 0.18),
+    0 4px 8px rgb(0 0 0 / 0.1);
   background: color-mix(in oklab, var(--v2-background-bg-accent) 90%, #fff);
 }
 
@@ -148,12 +135,25 @@
   background: var(--md-tint);
 }
 
-:root[data-design="material"] [data-component="button-v2"]:is([data-variant="ghost"], [data-variant="ghost-muted"], [data-variant="ghost-faint"]):hover:not(:disabled) {
+:root[data-design="material"]
+  [data-component="button-v2"]:is(
+    [data-variant="ghost"],
+    [data-variant="ghost-muted"],
+    [data-variant="ghost-faint"]
+  ):hover:not(:disabled) {
   background: var(--md-tint);
 }
 
-:root[data-design="material"] [data-component="icon-button-v2"]:not([data-variant="submit"], [data-variant="contrast"]):hover:not(:disabled) {
-  background: var(--md-tint);
+:root[data-design="material"]
+  [data-component="icon-button-v2"]:not([data-variant="submit"], [data-variant="contrast"]):hover:not(:disabled) {
+  background-image: linear-gradient(var(--md-tint), var(--md-tint));
+}
+
+/* Labels also activate :hover on their associated button. Keep that feedback local to the icon. */
+:root[data-design="material"]
+  [data-slot="timeline-detail-activity"]:has(> label:hover)
+  [data-component="icon-button-v2"][data-variant="neutral"] {
+  background-image: none;
 }
 
 :root[data-design="material"] [data-component="switch"] [data-slot="switch-control"] {
@@ -174,7 +174,9 @@
   box-shadow: none;
 }
 
-:root[data-design="material"] [data-component="switch"]:hover:not([data-disabled], [data-readonly]) [data-slot="switch-thumb"] {
+:root[data-design="material"]
+  [data-component="switch"]:hover:not([data-disabled], [data-readonly])
+  [data-slot="switch-thumb"] {
   width: 16px;
   border-radius: 50%;
 }
@@ -198,15 +200,28 @@
   height: 28px;
 }
 
-:root[data-design="material"] :is([data-component="text-input-v2"], [data-component="select-v2"], [data-component="textarea-v2"]) {
+/* Filled fields retune the component's own tokens, so its surface variants and hover feedback keep working. */
+:root[data-design="material"]
+  :is([data-component="text-input-v2"], [data-component="select-v2"], [data-component="textarea-v2"]):not(
+    [data-surface="invisible"],
+    [data-appearance="inline"]
+  ) {
+  --v2-background-bg-base: var(--v2-background-bg-layer-02);
+  --v2-background-bg-layer-01: var(--v2-background-bg-layer-03);
+  --v2-elevation-input: inset 0 -1px 0 var(--v2-border-border-strong);
   border-radius: var(--md-shape-small) var(--md-shape-small) 0 0;
-  background: var(--v2-background-bg-layer-02);
-  box-shadow: inset 0 -1px 0 var(--v2-border-border-strong);
+  transition:
+    box-shadow var(--md-duration-short) var(--md-ease-emphasized),
+    background-color var(--md-duration-short) var(--md-ease-emphasized);
 }
 
-:root[data-design="material"] :is([data-component="text-input-v2"], [data-component="textarea-v2"]):focus-within,
-:root[data-design="material"] [data-component="select-v2"]:is(:focus-visible, [data-expanded]) {
-  background: var(--v2-background-bg-layer-03);
+:root[data-design="material"]
+  :is([data-component="text-input-v2"], [data-component="textarea-v2"]):not([data-surface="invisible"]):focus-within,
+:root[data-design="material"]
+  [data-component="select-v2"]:not([data-surface="invisible"], [data-appearance="inline"]):is(
+    :focus-visible,
+    [data-expanded]
+  ) {
   box-shadow: inset 0 -2px 0 var(--v2-background-bg-accent);
 }
 
@@ -219,7 +234,6 @@
 }
 
 :root[data-design="material"] [data-slot="segmented-control-v2"] {
-  height: 36px;
   padding: 0;
   border-radius: var(--md-shape-full);
   background: transparent;
@@ -234,7 +248,6 @@
 }
 
 :root[data-design="material"] [data-slot="segmented-control-v2-item"] {
-  padding-inline: 16px;
   font-weight: var(--font-weight-medium);
 }
 
@@ -264,16 +277,16 @@
   box-shadow: var(--v2-elevation-floating);
 }
 
-:root[data-design="material"] [data-component="menu-v2-item"] {
-  min-height: 36px;
-}
-
 /*
  * Chat: tonal user bubbles, a Material composer card with a filled send action, and a tinted wordmark over a glowing
  * backdrop on a new session. Timeline rows only change colour and corner shape, so nothing above the reader moves.
  */
+:root[data-design="material"] [data-component="user-message"]:not([data-pending]) [data-slot="user-message-text"] {
+  --user-message-bubble: var(--md-user-bubble);
+  background: var(--md-user-bubble);
+}
+
 :root[data-design="material"] [data-component="user-message"] [data-slot="user-message-text"] {
-  background: color-mix(in oklab, var(--v2-background-bg-accent) 16%, var(--v2-background-bg-base));
   border-radius: 20px;
   border-start-end-radius: calc(20px - 14px * var(--user-run-top, 0));
   border-end-end-radius: calc(20px - 14px * var(--user-run-bottom, 0));
@@ -319,7 +332,11 @@
   pointer-events: none;
   background:
     radial-gradient(closest-side, color-mix(in oklab, var(--v2-background-bg-accent) 22%, transparent), transparent),
-    radial-gradient(closest-side at 70% 60%, color-mix(in oklab, var(--v2-cyan-700, #00897b) 16%, transparent), transparent);
+    radial-gradient(
+      closest-side at 70% 60%,
+      color-mix(in oklab, var(--v2-cyan-700, #00897b) 16%, transparent),
+      transparent
+    );
   filter: blur(24px);
   animation: md-glow 9s ease-in-out infinite;
 }
@@ -446,7 +463,9 @@
     var(--v2-elevation-floating);
 }
 
+/* The card grows outwards, so its rows stay on the column that Settings lines up with. */
 :root[data-design="material"] [data-slot="home-projects-panel"] {
+  margin-inline: -12px;
   padding: 20px 12px;
   border-radius: var(--md-shape-extra-large);
   background: color-mix(in oklab, var(--v2-background-bg-layer-02) 80%, transparent);
@@ -492,7 +511,9 @@
   stroke-width: 2.5;
 }
 
-:root[data-design="material"] [data-slot="home-sessions-empty-art"] :is([data-slot="satellite"], [data-slot="satellite-2"]) {
+:root[data-design="material"]
+  [data-slot="home-sessions-empty-art"]
+  :is([data-slot="satellite"], [data-slot="satellite-2"]) {
   fill: var(--v2-cyan-700, #00897b);
   transform-origin: 80px 60px;
   animation: md-spin 9s linear infinite;

@@ -112,3 +112,11 @@ If you are working on a project that's related to OpenCode and is using "opencod
 ---
 
 **Join our community** [Discord](https://discord.gg/opencode) | [X.com](https://x.com/opencode)
+
+## Material redesign
+
+Current screenshots of this fork's default design ([details](design/material-redesign/evidence/README.md)):
+
+![Home](design/material-redesign/evidence/home-light.png)
+![Settings, dark](design/material-redesign/evidence/settings-dark.png)
+

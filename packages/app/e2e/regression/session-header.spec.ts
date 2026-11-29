@@ -367,8 +367,8 @@ test.describe("location", () => {
       { width: 1000, project: true, worktree: true, usage: true, truncated: false },
       { width: 680, project: true, worktree: false, usage: true, truncated: false },
       { width: 600, project: false, worktree: false, usage: true, truncated: false },
-      { width: 550, project: false, worktree: false, usage: false, truncated: false },
-      { width: 490, project: false, worktree: false, usage: false, truncated: true },
+      { width: 540, project: false, worktree: false, usage: false, truncated: false },
+      { width: 400, project: false, worktree: false, usage: false, truncated: true },
       { width: 680, project: true, worktree: false, usage: true, truncated: false },
       { width: 1000, project: true, worktree: true, usage: true, truncated: false },
     ]) {

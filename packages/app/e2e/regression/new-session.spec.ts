@@ -693,6 +693,17 @@ test("the dark new session panel exposes no lighter background at its rounded co
   if (!box) throw new Error("New-session panel bounds are unavailable")
   const screenshot = await page.screenshot()
 
+  // The window behind the panel, which the theme tints.
+  const behind = await page.evaluate(() => {
+    const probe = document.createElement("span")
+    probe.style.color = "var(--v2-background-bg-deep)"
+    document.body.append(probe)
+    const channels = getComputedStyle(probe).color.match(/\d+/g)!.map(Number)
+    probe.remove()
+
+    return channels
+  })
+
   // Sample the four corner pixels, which lie outside the rounded panel.
   const corners = await page.evaluate(
     async ({ source, points }) => {
@@ -718,7 +729,7 @@ test("the dark new session panel exposes no lighter background at its rounded co
     },
   )
 
-  expect(corners.filter(([red, green, blue, alpha]) => red > 8 || green > 8 || blue > 8 || alpha !== 255)).toEqual([])
+  expect(corners).toEqual(Array(4).fill([...behind, 255]))
 })
 
 test("a pending worktree session shows immediately, keeps its draft, and hands off to the created session", async ({
@@ -1495,7 +1506,7 @@ for (const row of [
     accent: false,
   },
 ]) {
-  test(`keeps the user message grey for ${row.name}`, async ({ page }) => {
+  test(`keeps the theme's send button and message colors for ${row.name}`, async ({ page }) => {
     const inventory: WorktreeDirectory[] = [{ directory: accentRoot }, { directory: accentWorkspace, strategy: "git" }]
 
     const listed = page.waitForResponse(
@@ -1533,15 +1544,15 @@ for (const row of [
     await expect(composer.locator('[data-action="composer-model"]')).toHaveText("Accent Model")
     await view.editor.fill("Inspect this fixture workspace.")
     await expect(send).toBeEnabled()
-    await expectBackground(send, "icon-button-contrast")
+    await expectToken(send, "background-color", "--v2-background-bg-accent")
     await send.hover()
-    await expectBackground(send, "icon-button-contrast")
+    await expectToken(send, "background-color", "--v2-background-bg-accent")
     await composer.locator('[data-action="composer-model"]').press("Tab")
     await expect(send).toBeFocused()
-    await expectBackground(send, "icon-button-contrast")
+    await expectToken(send, "background-color", "--v2-background-bg-accent")
     const message = page.locator('[data-slot="user-message-text"]')
     await expect(message).toHaveText("Check this fixture workspace.")
-    await expectToken(message, "background-color", "--v2-background-bg-layer-02")
+    await expectToken(message, "background-color", "--md-user-bubble")
     await expectToken(message, "color", "--v2-text-text-base")
 
     if (!row.accent) return
@@ -1564,7 +1575,7 @@ for (const row of [
     expect((await refreshed).ok()).toBe(true)
     await expect(page).toHaveURL(url)
     await expect(view.editor).toHaveText("Inspect this fixture workspace.")
-    await expectBackground(send, "icon-button-contrast")
+    await expectToken(send, "background-color", "--v2-background-bg-accent")
     // SAFETY: the fixture event matches the generated OpenCodeEvent shape for its type.
     await view.push([
       {
@@ -1578,7 +1589,7 @@ for (const row of [
     await view.editor.fill("")
     const stop = composer.getByRole("button", { name: "Stop", exact: true })
     await expect(stop).toBeEnabled()
-    await expectBackground(stop, "icon-button-contrast")
+    await expectToken(stop, "background-color", "--v2-background-bg-accent")
   })
 }
 
@@ -1632,22 +1643,6 @@ async function submitPending(page: Page, mock: Awaited<ReturnType<typeof openWor
   expect(mock.prompts).toEqual([])
 
   return { url, sessionID, messageID, message, shimmer }
-}
-
-// Resolves semantic colors through the browser, without reproducing the button's gradient.
-async function expectBackground(element: Locator, token: string) {
-  const color = await element.evaluate((element, token) => {
-    const probe = document.createElement("span")
-    probe.hidden = true
-    probe.style.backgroundColor = `var(--v2-background-bg-${token})`
-    element.append(probe)
-    const color = getComputedStyle(probe).backgroundColor
-    probe.remove()
-
-    return color
-  }, token)
-
-  await expect(element).toHaveCSS("background-image", new RegExp(color.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")))
 }
 
 async function expectToken(element: Locator, property: string, token: string) {

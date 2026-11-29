@@ -72,6 +72,7 @@ test("settings has its own route and returns through app history", async ({ page
     "Providers",
     "Models",
     "Extensions",
+    "Configuration",
     "Projects",
     "Worktrees",
     "Server",
@@ -1122,6 +1123,18 @@ test("single extension rows stay aligned when switching tabs", async ({ page }) 
   await expect(settings.getByRole("switch", { name: "demo-mcp", exact: true })).toBeChecked()
   const mcp = settings.getByRole("tabpanel", { name: "MCPs", exact: true }).locator(".settings-extension-row")
   await expect(mcp).toHaveCount(1)
+  // Settings lists rise into place, so measure the first row at rest.
+  await mcp.evaluate((row) =>
+    Promise.all(
+      document
+        .getAnimations()
+        .filter((animation) => {
+          const effect = animation.effect as KeyframeEffect
+          return !effect.pseudoElement && effect.target?.contains(row)
+        })
+        .map((animation) => animation.finished),
+    ),
+  )
   const bounds = await mcp.boundingBox()
   expect(bounds).not.toBeNull()
 
